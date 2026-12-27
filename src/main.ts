@@ -58,7 +58,17 @@ const DOWN_EYE_HEIGHT = 0.4
 const MOB_SOUNDS: Record<MobEvent['type'], SoundName> = { alert: 'goblinAlert', blow: 'club', hurt: 'goblinHurt', death: 'goblinDeath', idle: 'goblinIdle' }
 const ALERT_STAGGER_SECONDS = 0.35
 
-const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+/** Without 3D graphics there is nothing to draw: the page says so instead of staying black. */
+function createRenderer() {
+  try {
+    return new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  } catch (error) {
+    document.querySelector<HTMLElement>('#hint')!.textContent = 'Castle Valley needs 3D graphics, and this browser has them turned off.'
+    throw error
+  }
+}
+
+const renderer = createRenderer()
 // colours are mixed as they should look on screen: nothing converts them
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace
 renderer.setClearColor(new THREE.Color().setRGB(...BACKDROP, THREE.LinearSRGBColorSpace))
